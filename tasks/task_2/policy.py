@@ -4,6 +4,8 @@ from math import inf
 
 from common.models import BlockDecision, SourceRate
 
+MAX_HARD_TIMEOUT = 65535  # unsigned 16-bit field in OpenFlow 1.3
+
 
 class PolicyEngine:
     def __init__(self, config: dict):
@@ -24,9 +26,8 @@ class PolicyEngine:
             if type(max_pps) not in (int, float) or not 0 <= max_pps < inf:
                 raise ValueError(f'max_pps for {src_ip} must be a finite nonnegative number')
             block_seconds = rule.get('block_seconds')
-            # OpenFlow 1.3 encodes hard_timeout as an unsigned 16-bit value.
-            if type(block_seconds) is not int or not 1 <= block_seconds <= 65535:
-                raise ValueError(f'block_seconds for {src_ip} must be an integer from 1 to 65535')
+            if type(block_seconds) is not int or not 1 <= block_seconds <= MAX_HARD_TIMEOUT:
+                raise ValueError(f'block_seconds for {src_ip} must be an integer from 1 to {MAX_HARD_TIMEOUT}')
             self._rules[src_ip] = (max_pps, block_seconds)
 
     def evaluate(
@@ -47,7 +48,7 @@ class PolicyEngine:
             if rate.pps > max_pps:
                 blocked[src_ip] = timestamp + block_seconds
                 decisions.append(BlockDecision(dpid, src_ip, block_seconds))
-        if blocked:
+        if decisions:
             self._blocked[dpid] = blocked
         return decisions
 

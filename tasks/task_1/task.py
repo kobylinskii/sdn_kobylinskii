@@ -47,10 +47,9 @@ class FlowMonitorApp(ForwardingSwitch):
         self.threads.append(hub.spawn(self._poll_loop))
 
     def on_switch_reset(self, dpid):
-        if hasattr(self, 'tracker'):
-            self._pending.pop(dpid, None)
-            self.tracker.reset(dpid)
-            self.metrics.reset(dpid)
+        self._pending.pop(dpid, None)
+        self.tracker.reset(dpid)
+        self.metrics.reset(dpid)
 
     def _poll_loop(self):
         while self.is_active:

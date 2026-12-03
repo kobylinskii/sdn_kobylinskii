@@ -27,16 +27,7 @@ class FlowRateTracker:
     def update(
         self, dpid: int, timestamp: float, flows: list[FlowCounter]
     ) -> dict[str, SourceRate]:
-        """Return per-source cumulative counters and latest pps/bps.
-
-        Rules:
-        * First snapshot is a baseline (pps=bps=0).
-        * Rate = delta packets/time, delta bytes*8/time.
-        * Sum traffic across multiple flows of the same src_ip.
-        * A newly installed flow must NOT cause a false traffic spike.
-        * Handle flow deletion, counter resets and non-increasing timestamps.
-        * Do not mix different switch DPIDs.
-        """
+        """Compare flow counters with the previous sample from this switch."""
         previous_time, previous_flows = self._previous.get(dpid, (timestamp, {}))
         elapsed = timestamp - previous_time
         current_flows = {flow.flow_id: flow for flow in flows}

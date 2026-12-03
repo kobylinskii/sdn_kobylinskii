@@ -27,8 +27,7 @@ class AnomalyDetectionApp(FlowMonitorApp):
 
     def on_switch_reset(self, dpid):
         super().on_switch_reset(dpid)
-        if hasattr(self, 'policy'):
-            self.policy.reset(dpid)
+        self.policy.reset(dpid)
 
     def after_rates(self, dpid, timestamp, rates):
         """Install drop rules for sources newly exceeding their threshold."""
